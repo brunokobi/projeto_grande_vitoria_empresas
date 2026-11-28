@@ -427,7 +427,11 @@ def _pagina(titulo_pag: str, descricao: str, canonica: str, corpo: str, trilha: 
     aviso = f'<p class="nota">{escape(t["aviso_idioma"])}</p>' if t["aviso_idioma"] else ""
     html = f"""<!doctype html><html lang="{_HTML_LANG[lang]}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🏢</text></svg>">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#04060a">
 <title>{escape(titulo_pag)}</title><meta name="description" content="{escape(descricao)}">
 <link rel="canonical" href="{escape(SITE_URL + canonica)}">{hreflang}
 {'' if indexar else '<meta name="robots" content="noindex,follow">'}

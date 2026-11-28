@@ -287,6 +287,48 @@ def og_image():
     return JSONResponse({"erro": "imagem não encontrada"}, status_code=404)
 
 
+# Favicon e ícones (marca GV, mesmo desenho do .brand-icon) — arquivos em
+# dashboard/. Uma rota fixa por arquivo (sem curinga, pra não sombrear rotas).
+_ICONES = {
+    "favicon.ico": "image/x-icon",
+    "favicon.svg": "image/svg+xml",
+    "favicon-192.png": "image/png",
+    "favicon-512.png": "image/png",
+    "apple-touch-icon.png": "image/png",
+}
+
+
+def _rota_icone(nome: str, tipo: str):
+    caminho = DASHBOARD_HTML.parent / nome
+
+    def servir():
+        return FileResponse(caminho, media_type=tipo,
+                            headers={"Cache-Control": "public, max-age=604800"})
+    return servir
+
+
+for _nome, _tipo in _ICONES.items():
+    app.add_api_route(f"/{_nome}", _rota_icone(_nome, _tipo),
+                      methods=["GET", "HEAD"], include_in_schema=False)
+
+
+@app.get("/site.webmanifest", include_in_schema=False)
+def site_webmanifest():
+    """Manifesto mínimo: nome e ícones do atalho no celular."""
+    return JSONResponse({
+        "name": "Empresas · Grande Vitória",
+        "short_name": "Empresas GV",
+        "icons": [
+            {"src": "/favicon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/favicon-512.png", "sizes": "512x512", "type": "image/png"},
+        ],
+        "theme_color": "#04060a",
+        "background_color": "#04060a",
+        "display": "browser",
+    }, media_type="application/manifest+json",
+        headers={"Cache-Control": "public, max-age=604800"})
+
+
 @app.get("/candidatos/{ano}/{sq_candidato}/foto.jpg", include_in_schema=False)
 def foto_candidato(ano: str, sq_candidato: str):
     """Foto oficial de divulgação de candidatura (TSE) -- referenciada em
