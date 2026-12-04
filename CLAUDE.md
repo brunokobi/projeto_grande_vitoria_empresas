@@ -254,6 +254,15 @@ Cidade/atividade/bairro também em inglês (`/en/city/...`) e espanhol
 `reference/cnaes_{en,es}.json` (tradução própria, não oficial). Página de
 empresa só em português.
 
+## Política de privacidade (03/12/2026)
+
+Texto único em `src/privacidade.py` (`html_politica`). Página pública
+indexável `/privacidade` (`seo_paginas.pagina_privacidade`, no sitemap de
+páginas e no rodapé das páginas de SEO) e a janela do dashboard
+(`abrirPrivacidade()`), que busca `/privacidade?fragmento=1`. Mudou a política,
+mude só esse arquivo e a data `ATUALIZADA`. Criada porque o Google
+(AdSense/Search Console) não acha uma política que só existe em janela JS.
+
 ## Desempenho do mapa (20/11/2026)
 
 O `/mapa` com a base inteira era 99% do peso da página (10,9 MB baixados,

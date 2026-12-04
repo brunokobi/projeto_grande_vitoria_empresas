@@ -38,7 +38,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 import config
-from src import dataset_queries
+from src import dataset_queries, privacidade
 
 router = APIRouter()
 
@@ -389,6 +389,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text
 .hbar{width:100%;justify-content:space-between;gap:4px;flex-wrap:nowrap}.hbtn{height:34px;padding:0 9px;gap:6px}.hsep{display:none}
 h1{font-size:21px}dl{grid-template-columns:1fr}dt{margin-top:6px}ul.lista{columns:1}
 th:nth-child(3),td:nth-child(3){display:none}}
+.politica .sec{margin:22px 0 8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--green);border-bottom:1px solid var(--line);padding-bottom:6px}
+.politica .lista .item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+.politica .atualizada{color:var(--muted);font-size:13px;margin:0 0 6px}
 """
 
 
@@ -451,7 +454,7 @@ def _pagina(titulo_pag: str, descricao: str, canonica: str, corpo: str, trilha: 
 <main>{f'<div class="trilha">{trilha_html}</div>' if trilha else ''}{corpo}{aviso}</main>
 <footer>{t["rodape_cidades"]}: {cidades}<br>
 {escape(t["rodape_fonte"].format(base=base))}<br>
-<a href="/#privacidade">{t["privacidade"]}</a> ·
+<a href="/privacidade">{t["privacidade"]}</a> ·
 <a href="mailto:brunokobi2@hotmail.com?subject=LGPD%20-%20pedido%20do%20titular">{t["remocao"]}</a> ·
 © 2026 Bruno Kobi</footer></body></html>"""
     return HTMLResponse(html, status_code=status,
@@ -511,6 +514,20 @@ Grátis com cadastro (Google ou e-mail): 10 relatórios por mês.</p>
 
 
 # ---------------------------------------------------------------- empresa
+
+@router.get("/privacidade", include_in_schema=False)
+def pagina_privacidade(fragmento: bool = Query(False)):
+    """Política de privacidade (texto em src/privacidade.py). `?fragmento=1`
+    devolve só o conteúdo, para a janela do dashboard."""
+    corpo = privacidade.html_politica(anuncios=bool(config.ADSENSE_CLIENT))
+    if fragmento:
+        return HTMLResponse(corpo, headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex"})
+    return _pagina("Política de privacidade · Empresas da Grande Vitória",
+                   "Como o Empresas da Grande Vitória trata dados pessoais (LGPD): contas, dados públicos de "
+                   "empresas e sócios, cookies, anúncios do Google AdSense e como pedir correção ou remoção.",
+                   "/privacidade", "<h1>Política de privacidade</h1>" + corpo,
+                   trilha=[("Início", "/"), ("Política de privacidade", None)])
+
 
 @router.get("/empresa/{chave}", include_in_schema=False)
 def pagina_empresa(chave: str):
@@ -796,7 +813,7 @@ def sitemap_paginas():
     """Páginas fixas + cidade/atividade/bairro nos 3 idiomas, cada uma com as
     alternativas hreflang (xhtml:link), como o Google recomenda."""
     def gerar():
-        grupos = [{"pt": "/"}, {"pt": "/api"}, {"pt": "/docs"}]
+        grupos = [{"pt": "/"}, {"pt": "/api"}, {"pt": "/docs"}, {"pt": "/privacidade"}]
         for slug, (municipio, _) in CIDADES.items():
             grupos.append({l: p_cidade(l, slug) for l in IDIOMAS})
             a = _agregados_cidade(municipio)
