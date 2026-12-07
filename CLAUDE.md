@@ -72,6 +72,14 @@ correspondência até agora).
   Coolify e **não** há git no servidor: deploy = copiar os arquivos +
   `sudo systemctl restart gv-dashboard`. O comentário do `start.sh` ainda
   cita o Coolify.
+- **Proxy (07/12/2026):** o `ExecStart` da unit tem `--proxy-headers
+  --forwarded-allow-ips 10.0.2.3` (IP de onde chega todo o tráfego, o proxy da
+  VPS). Sem isso o uvicorn achava que a conexão era `http` e o redirecionamento
+  automático de barra no fim (`/cidade/vitoria/`) mandava para `http://`, que
+  redirecionava de novo para `https://` (o Search Console conta como "Página
+  com redirecionamento"). O `start.sh` lê `FORWARDED_ALLOW_IPS`. Nos registros o
+  IP passa a ser o do Cloudflare; o código continua usando o `X-Forwarded-For`
+  para o IP do visitante.
 - **Atualização do banco:** cron `30 */2 * * *` do usuário `ubuntu` roda
   `refresh_dataset.py`. Ele só baixa se o asset do Release mudou, garante os
   índices de `grupo_economico`/`risco_pais_socios`, pré-calcula a nota de
