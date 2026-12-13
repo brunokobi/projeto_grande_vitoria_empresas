@@ -15,7 +15,8 @@ Regras de conteúdo (decididas em 20/11/2026, ver docs/PLANOS.md):
   município, sem logradouro, número, CEP, coordenadas ou contato.
 - Telefone e e-mail não aparecem em nenhuma página indexável.
 - Remoção a pedido: CNPJs listados em `data/seo_remocoes.txt` (um por linha,
-  fora do git) respondem 410 e saem do sitemap.
+  fora do git; só a página) ou em `data/remocoes.txt` (empresa tirada do banco
+  inteiro, `src/remocoes.py`) respondem 410 e saem do sitemap.
 - Páginas de atividade/bairro com poucas empresas ficam `noindex` e fora do
   sitemap (conteúdo raso prejudica o site inteiro no Google).
 - Sitemap de empresas (26/11/2026): só as que não são MEI, das maiores para as
@@ -38,7 +39,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 import config
-from src import dataset_queries, privacidade
+from src import dataset_queries, privacidade, remocoes
 
 router = APIRouter()
 
@@ -145,7 +146,7 @@ def _remocoes() -> set:
             return {re.sub(r"\D", "", l) for l in REMOCOES_PATH.read_text().splitlines() if re.sub(r"\D", "", l)}
         except OSError:
             return set()
-    return _em_cache(("remocoes", _mtime(REMOCOES_PATH)), ler)
+    return _em_cache(("remocoes", _mtime(REMOCOES_PATH), _mtime(remocoes.LISTA)), lambda: ler() | remocoes.ler())
 
 
 def _mtime(p) -> float:

@@ -116,11 +116,24 @@ try:
 except sqlite3.Error as e:
     print("[refresh_dataset] Não consegui criar os índices:", repr(e))
 
+sys.path.insert(0, base)
+
+# Empresas removidas a pedido do titular (data/remocoes.txt, src/remocoes.py).
+# Se falhar, NÃO troca o banco: publicar de novo uma empresa removida é pior
+# que ficar um dia desatualizado.
+try:
+    from src import remocoes
+    remocoes.aplicar(db_tmp)
+except Exception as e:
+    print("[refresh_dataset] Remoções NÃO aplicadas — mantido o banco atual:", repr(e))
+    os.remove(db_tmp)
+    _remover_auxiliares(db_tmp)
+    sys.exit(1)
+
 # Nota de integridade pré-calculada (filtro por nível no dashboard), gravada no
 # arquivo NOVO antes da troca — banco e notas sempre da mesma versão. Se falhar
 # ou a conferência não bater, publica o banco sem a tabela: o filtro some, mas
 # nenhuma nota inconsistente aparece.
-sys.path.insert(0, base)
 try:
     from src import integridade_lote
     integridade_lote.gerar(db_tmp, log=lambda m: print(m, flush=True))

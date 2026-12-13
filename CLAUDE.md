@@ -240,7 +240,7 @@ Pago), basta o webhook chamar a mesma ativação.
 sitemaps (`/sitemap.xml` é índice). Regras que NÃO devem regredir: só dado
 cadastral neutro (nada de processos/dívidas/sanções/sócios/nota no HTML
 indexável); MEI sem logradouro/número/CEP/mapa/coordenadas; telefone e e-mail
-nunca; `data/seo_remocoes.txt` → 410. Cache em memória chaveado pelo mtime do
+nunca; `data/seo_remocoes.txt` (e `data/remocoes.txt`) → 410. Cache em memória chaveado pelo mtime do
 banco. A tela de privacidade descreve essas páginas.
 
 Sitemap de empresas (26/11/2026): só não-MEI (~164 mil), das maiores para
@@ -270,6 +270,19 @@ páginas e no rodapé das páginas de SEO) e a janela do dashboard
 (`abrirPrivacidade()`), que busca `/privacidade?fragmento=1`. Mudou a política,
 mude só esse arquivo e a data `ATUALIZADA`. Criada porque o Google
 (AdSense/Search Console) não acha uma política que só existe em janela JS.
+
+## Remoção a pedido do titular (13/12/2026)
+
+`data/remocoes.txt` (fora do git; um CNPJ por linha, `#` é comentário) tira a
+empresa do banco inteiro: `src/remocoes.py` apaga as linhas com `cnpj`/
+`cnpj_empresa` iguais em todas as tabelas (inclusive `empresas_fts` e
+`integridade_empresas`) e as com `cnpj_basico` da raiz se não sobrar outro
+estabelecimento. Aplicada em três lugares: `refresh_dataset.py` no banco novo
+antes da troca (se falhar, não troca); `python -m src.remocoes
+data/grande_vitoria.db` para valer já; e o `vps-publicar-2h.sh` do ETL, que
+copia este arquivo e a lista para o container `geo` e aplica antes de publicar
+(o Release público sai sem a empresa). As páginas de SEO desses CNPJs dão 410.
+Não apaga cópias do Release já baixadas por terceiros.
 
 ## Desempenho do mapa (20/11/2026)
 
