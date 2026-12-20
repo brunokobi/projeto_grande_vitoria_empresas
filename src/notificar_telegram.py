@@ -24,8 +24,8 @@ _PREFIXOS_LOCAIS = ("127.", "10.", "192.168.", "172.16.", "::1")
 
 
 def _resolver_ip(ip_forwarded, client_host):
-    """Atrás do Traefik (Coolify) o IP real do visitante vem no cabeçalho
-    X-Forwarded-For — request.client.host seria o IP interno do proxy."""
+    """ip_forwarded: CF-Connecting-IP (IP real atrás do Cloudflare) ou, sem
+    ele, o X-Forwarded-For. request.client.host seria o IP interno do proxy."""
     if ip_forwarded:
         return ip_forwarded.split(",")[0].strip()
     return client_host or "desconhecido"

@@ -48,8 +48,17 @@ def _logar(resposta: Response, email: str, nome: str | None, provedor: str) -> R
     return resposta
 
 
+def _ip_encaminhado(request: Request):
+    """IP do visitante como o proxy repassou. O site passa pelo Cloudflare e
+    depois pelo Traefik, que troca o X-Forwarded-For pelo IP do Cloudflare
+    (não confia no cabeçalho de fora); o IP real vem no CF-Connecting-IP.
+    Pode ser forjado por quem acessa a VPS sem passar pelo Cloudflare: serve
+    para avisos e limites simples, não para autenticação."""
+    return request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for")
+
+
 def _ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
+    fwd = _ip_encaminhado(request)
     return (fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "")) or "?"
 
 
@@ -276,7 +285,7 @@ async def doacao_evento(request: Request):
     if len(_ULTIMO_AVISO_DOACAO) > 5000:
         _ULTIMO_AVISO_DOACAO.clear()
     _ULTIMO_AVISO_DOACAO[chave] = _t.time()
-    notificar_telegram.notificar_doacao(acao, request.headers.get("x-forwarded-for"),
+    notificar_telegram.notificar_doacao(acao, _ip_encaminhado(request),
                                         request.client.host if request.client else None)
     return {"ok": True}
 

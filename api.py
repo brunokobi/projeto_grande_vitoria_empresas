@@ -205,7 +205,7 @@ def dashboard(request: Request, background_tasks: BackgroundTasks):
     if DASHBOARD_HTML.exists():
         background_tasks.add_task(
             notificar_telegram.notificar_visita_dashboard,
-            request.headers.get("x-forwarded-for"),
+            request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for"),
             request.client.host if request.client else None,
             request.headers.get("user-agent"),
         )
