@@ -6,6 +6,9 @@ não pode derrubar o dashboard. Se TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID não
 estiverem configurados (config.py), a função só retorna sem fazer nada.
 """
 import json
+import re
+import threading
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -42,11 +45,37 @@ def _geolocalizar(ip: str) -> str:
         return ip
 
 
-def notificar_visita_dashboard(ip_forwarded, client_host):
+# Robôs (buscadores, prévias de link, monitores) abrem centenas de `/?empresa=`
+# por hora: em 20/12/2026 eram ~5 avisos por minuto. Não avisam.
+_ROBO = re.compile(r"bot|crawl|spider|slurp|preview|fetch|monitor|uptime|kuma|curl|wget|python|"
+                   r"httpx|go-http|java|headless|lighthouse|facebookexternalhit|whatsapp|telegram",
+                   re.I)
+# Mesma pessoa navegando entre empresas: 1 aviso por IP a cada 30 min.
+_INTERVALO_VISITA = 30 * 60
+_ultima_visita: dict = {}
+_trava_visita = threading.Lock()
+
+
+def _deve_avisar_visita(ip: str, user_agent) -> bool:
+    if not user_agent or _ROBO.search(user_agent):
+        return False
+    agora = time.monotonic()
+    with _trava_visita:
+        if agora - _ultima_visita.get(ip, -_INTERVALO_VISITA) < _INTERVALO_VISITA:
+            return False
+        if len(_ultima_visita) > 5000:
+            _ultima_visita.clear()
+        _ultima_visita[ip] = agora
+    return True
+
+
+def notificar_visita_dashboard(ip_forwarded, client_host, user_agent=None):
     """Dispara a notificação de visita. Chamar via BackgroundTasks."""
     if not (config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID):
         return
     ip = _resolver_ip(ip_forwarded, client_host)
+    if not _deve_avisar_visita(ip, user_agent):
+        return
     local = _geolocalizar(ip)
     agora = datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M:%S")
     texto = (

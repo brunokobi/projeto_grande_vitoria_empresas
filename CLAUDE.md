@@ -214,7 +214,9 @@ circularidade com a hipótese de metapath sócio-comum daquela dissertação (ve
   decisão dele). Doação não dá cota extra.
 - Planos e próximas fases: `docs/PLANOS.md`.
 - **Avisos no Telegram** (`src/notificar_telegram.py`, precisam de
-  `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` no `.env`): visita ao dashboard,
+  `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` no `.env`): visita ao dashboard
+  (só navegador de gente, pelo User-Agent, e 1 aviso por IP a cada 30 min;
+  desde 20/12/2026, quando robôs abrindo `/?empresa=` davam ~5 avisos/min),
   novo cadastro (e-mail mascarado) e doação — abrir a tela, copiar o Pix ou
   clicar no Sponsors (`POST /doacao/evento`, 1 aviso por IP e ação a cada
   10 min). Clique não confirma pagamento.

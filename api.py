@@ -207,6 +207,7 @@ def dashboard(request: Request, background_tasks: BackgroundTasks):
             notificar_telegram.notificar_visita_dashboard,
             request.headers.get("x-forwarded-for"),
             request.client.host if request.client else None,
+            request.headers.get("user-agent"),
         )
         # Sem isso o navegador pode ficar horas sem revalidar com o servidor
         # (heurística padrão de cache), servindo uma versão antiga do
