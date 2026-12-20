@@ -19,7 +19,12 @@ import config
 TELEGRAM_API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 # ipapi.co tem limite gratuito muito curto (rate-limita rápido em uso real);
 # ipwho.is não pede chave e aguenta bem mais volume de graça.
-GEOLOCALIZACAO_URL = "https://ipwho.is/{ip}"
+# ip-api.com: grátis, 45 consultas/min, sem chave (só HTTP no plano grátis).
+# O ipwho.is, usado antes, esgotou a cota em 20/12/2026 com os avisos de robôs
+# e passou a responder "Rate limit exceeded": fica como reserva.
+GEOLOCALIZACAO_URL = ("http://ip-api.com/json/{ip}"
+                      "?fields=status,city,regionName,country,isp&lang=pt-BR")
+GEOLOCALIZACAO_RESERVA_URL = "https://ipwho.is/{ip}"
 _PREFIXOS_LOCAIS = ("127.", "10.", "192.168.", "172.16.", "::1")
 
 
@@ -31,18 +36,32 @@ def _resolver_ip(ip_forwarded, client_host):
     return client_host or "desconhecido"
 
 
+def _consultar(url: str) -> dict:
+    with urllib.request.urlopen(url, timeout=4) as resp:
+        return json.load(resp)
+
+
 def _geolocalizar(ip: str) -> str:
     if not ip or ip.startswith(_PREFIXOS_LOCAIS) or ip == "desconhecido":
         return "IP local/interno"
     try:
-        with urllib.request.urlopen(GEOLOCALIZACAO_URL.format(ip=ip), timeout=4) as resp:
-            d = json.load(resp)
-        if not d.get("success", True):
-            return ip
-        partes = [p for p in (d.get("city"), d.get("region"), d.get("country")) if p]
-        return ", ".join(partes) if partes else ip
+        d = _consultar(GEOLOCALIZACAO_URL.format(ip=ip))
+        if d.get("status") == "success":
+            partes = [p for p in (d.get("city"), d.get("regionName"), d.get("country")) if p]
+            if partes:
+                local = ", ".join(partes)
+                return f"{local} ({d['isp']})" if d.get("isp") else local
     except Exception:
-        return ip
+        pass
+    try:
+        d = _consultar(GEOLOCALIZACAO_RESERVA_URL.format(ip=ip))
+        if d.get("success", True):
+            partes = [p for p in (d.get("city"), d.get("region"), d.get("country")) if p]
+            if partes:
+                return ", ".join(partes)
+    except Exception:
+        pass
+    return ip
 
 
 # Robôs (buscadores, prévias de link, monitores) abrem centenas de `/?empresa=`
