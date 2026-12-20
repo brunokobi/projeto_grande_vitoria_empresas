@@ -23,7 +23,7 @@ TELEGRAM_API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 # O ipwho.is, usado antes, esgotou a cota em 20/12/2026 com os avisos de robôs
 # e passou a responder "Rate limit exceeded": fica como reserva.
 GEOLOCALIZACAO_URL = ("http://ip-api.com/json/{ip}"
-                      "?fields=status,city,regionName,country,isp&lang=pt-BR")
+                      "?fields=status,city,regionName,country,isp,hosting,proxy&lang=pt-BR")
 GEOLOCALIZACAO_RESERVA_URL = "https://ipwho.is/{ip}"
 _PREFIXOS_LOCAIS = ("127.", "10.", "192.168.", "172.16.", "::1")
 
@@ -41,16 +41,20 @@ def _consultar(url: str) -> dict:
         return json.load(resp)
 
 
-def _geolocalizar(ip: str) -> str:
+def _localizar(ip: str):
+    """(texto do local, é datacenter/proxy). O ip-api marca IP de datacenter
+    (`hosting`) e de proxy/VPN (`proxy`); a reserva não marca, aí é False."""
     if not ip or ip.startswith(_PREFIXOS_LOCAIS) or ip == "desconhecido":
-        return "IP local/interno"
+        return "IP local/interno", False
     try:
         d = _consultar(GEOLOCALIZACAO_URL.format(ip=ip))
         if d.get("status") == "success":
+            datacenter = bool(d.get("hosting") or d.get("proxy"))
             partes = [p for p in (d.get("city"), d.get("regionName"), d.get("country")) if p]
             if partes:
                 local = ", ".join(partes)
-                return f"{local} ({d['isp']})" if d.get("isp") else local
+                return (f"{local} ({d['isp']})" if d.get("isp") else local), datacenter
+            return ip, datacenter
     except Exception:
         pass
     try:
@@ -58,10 +62,14 @@ def _geolocalizar(ip: str) -> str:
         if d.get("success", True):
             partes = [p for p in (d.get("city"), d.get("region"), d.get("country")) if p]
             if partes:
-                return ", ".join(partes)
+                return ", ".join(partes), False
     except Exception:
         pass
-    return ip
+    return ip, False
+
+
+def _geolocalizar(ip: str) -> str:
+    return _localizar(ip)[0]
 
 
 # Robôs (buscadores, prévias de link, monitores) abrem centenas de `/?empresa=`
@@ -95,7 +103,11 @@ def notificar_visita_dashboard(ip_forwarded, client_host, user_agent=None):
     ip = _resolver_ip(ip_forwarded, client_host)
     if not _deve_avisar_visita(ip, user_agent):
         return
-    local = _geolocalizar(ip)
+    local, datacenter = _localizar(ip)
+    if datacenter:
+        # Robô com User-Agent de navegador (Amazon, Alibaba, Akamai...): em
+        # 20/12/2026 eram 7 de cada 10 avisos que passavam pelo filtro acima.
+        return
     agora = datetime.now(ZoneInfo("America/Sao_Paulo")).strftime("%d/%m/%Y %H:%M:%S")
     texto = (
         "🌐 Nova visita no Dashboard de Empresas\n"

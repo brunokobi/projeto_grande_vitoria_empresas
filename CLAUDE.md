@@ -216,7 +216,7 @@ circularidade com a hipótese de metapath sócio-comum daquela dissertação (ve
 - **Avisos no Telegram** (`src/notificar_telegram.py`, precisam de
   `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` no `.env`): visita ao dashboard
   (só navegador de gente, pelo User-Agent, e 1 aviso por IP a cada 30 min;
-  desde 20/12/2026, quando robôs abrindo `/?empresa=` davam ~5 avisos/min); o IP vem do `CF-Connecting-IP`, porque o Traefik troca o `X-Forwarded-For` pelo IP do Cloudflare; local e operadora pelo ip-api.com, com o ipwho.is de reserva),
+  desde 20/12/2026, quando robôs abrindo `/?empresa=` davam ~5 avisos/min); o IP vem do `CF-Connecting-IP`, porque o Traefik troca o `X-Forwarded-For` pelo IP do Cloudflare; local e operadora pelo ip-api.com, com o ipwho.is de reserva; IP de datacenter ou proxy, pela marcação do ip-api, não avisa),
   novo cadastro (e-mail mascarado) e doação — abrir a tela, copiar o Pix ou
   clicar no Sponsors (`POST /doacao/evento`, 1 aviso por IP e ação a cada
   10 min). Clique não confirma pagamento.
