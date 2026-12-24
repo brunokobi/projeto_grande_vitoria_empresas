@@ -23,7 +23,7 @@ TELEGRAM_API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 # O ipwho.is, usado antes, esgotou a cota em 20/12/2026 com os avisos de robôs
 # e passou a responder "Rate limit exceeded": fica como reserva.
 GEOLOCALIZACAO_URL = ("http://ip-api.com/json/{ip}"
-                      "?fields=status,city,regionName,country,isp,hosting,proxy&lang=pt-BR")
+                      "?fields=status,city,regionName,country,countryCode,isp,hosting,proxy&lang=pt-BR")
 GEOLOCALIZACAO_RESERVA_URL = "https://ipwho.is/{ip}"
 _PREFIXOS_LOCAIS = ("127.", "10.", "192.168.", "172.16.", "::1")
 
@@ -42,14 +42,19 @@ def _consultar(url: str) -> dict:
 
 
 def _localizar(ip: str):
-    """(texto do local, é datacenter/proxy). O ip-api marca IP de datacenter
-    (`hosting`) e de proxy/VPN (`proxy`); a reserva não marca, aí é False."""
+    """(texto do local, não avisar). Não avisa IP de datacenter (`hosting`),
+    proxy/VPN (`proxy`) ou de fora do Brasil, pelo ip-api; a reserva não traz
+    essas marcações, aí é False."""
     if not ip or ip.startswith(_PREFIXOS_LOCAIS) or ip == "desconhecido":
         return "IP local/interno", False
     try:
         d = _consultar(GEOLOCALIZACAO_URL.format(ip=ip))
         if d.get("status") == "success":
-            datacenter = bool(d.get("hosting") or d.get("proxy"))
+            # Fora do Brasil conta como robô: o ip-api não marca vários
+            # provedores de proxy (Datacamp/CDN77, DigitalOcean) e em 24/12/2026
+            # eram quase todos os avisos; o site é da Grande Vitória.
+            datacenter = bool(d.get("hosting") or d.get("proxy")
+                              or (d.get("countryCode") and d["countryCode"] != "BR"))
             partes = [p for p in (d.get("city"), d.get("regionName"), d.get("country")) if p]
             if partes:
                 local = ", ".join(partes)
