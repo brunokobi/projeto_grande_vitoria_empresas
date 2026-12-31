@@ -25,6 +25,9 @@ Regras de conteúdo (decididas em 20/11/2026, ver docs/PLANOS.md):
   indexada"; as páginas de MEI (~200 mil, quase iguais entre si) continuam no
   ar e acessíveis pelas listas de cidade/atividade/bairro, só não são
   oferecidas no sitemap.
+- Desde 31/12/2026: no sitemap só as 20 mil maiores empresas
+  (`MAX_EMPRESAS_SITEMAP`); atividade com menos de 20 empresas é `noindex`; as
+  demais ganham a análise de `src/seo_analise.py`.
 """
 import json
 import os
@@ -46,7 +49,9 @@ router = APIRouter()
 SITE_URL = (os.environ.get("SITE_URL") or "https://empresas.brunokobi.tech").rstrip("/")
 POR_PAGINA = 100
 URLS_POR_SITEMAP = 10000
-MIN_EMPRESAS_ATIVIDADE = 3   # abaixo disso: noindex e fora do sitemap
+MAX_EMPRESAS_SITEMAP = 20000  # só as maiores; aumentar conforme o Google indexar
+MIN_EMPRESAS_LINK = 3         # abaixo disso a atividade não é listada na página da cidade
+MIN_EMPRESAS_ATIVIDADE = 20  # abaixo disso: noindex e fora do sitemap (não há análise para mostrar)
 MIN_EMPRESAS_BAIRRO = 5
 REMOCOES_PATH = config.BASE_DIR / "data" / "seo_remocoes.txt"
 
@@ -633,9 +638,6 @@ def pagina_empresa(chave: str):
                        "addressCountry": "BR", **({} if mei else {
                            "streetAddress": ", ".join(p for p in [titulo(e["logradouro"] or ""), e["numero"] or ""] if p),
                            "postalCode": _fmt_cep(e["cep"])})}}
-    if _fmt_data(e["data_situacao"]):
-        d = re.sub(r"\D", "", e["data_situacao"])
-        org["foundingDate"] = f"{d[:4]}-{d[4:6]}-{d[6:8]}"
     if not mei and geo and geo["latitude"]:
         org["location"] = {"@type": "Place", "geo": {"@type": "GeoCoordinates",
                                                      "latitude": geo["latitude"], "longitude": geo["longitude"]}}
@@ -664,7 +666,7 @@ def _pagina_cidade(lang: str, cidade: str):
     def gerar():
         a = _agregados_cidade(municipio)
         p = a["portes"]
-        ativs = [(cod, n) for cod, n in a["atividades"] if n >= MIN_EMPRESAS_ATIVIDADE]
+        ativs = [(cod, n) for cod, n in a["atividades"] if n >= MIN_EMPRESAS_LINK]
         bairros = [(b, n) for b, n in a["bairros"] if n >= MIN_EMPRESAS_BAIRRO]
         li_ativ = "".join(
             f'<li><a href="{p_atividade(lang, cidade, cod)}">{escape(cnae_desc(cod, lang) or cod)}</a> '
@@ -709,13 +711,19 @@ def _pagina_atividade(lang: str, cidade: str, chave: str, pagina: int):
             raise HTTPException(404, t["e404_pag"])
         outras = " · ".join(f'<a href="{p_atividade(lang, s, cod)}">{escape(n)}</a>'
                             for s, (_, n) in CIDADES.items() if s != cidade)
+        analise = ""
+        if pagina == 1:
+            from src import seo_analise  # importa daqui: evita import circular
+            analise = seo_analise.html_atividade(lang, cidade, cod)
+        lista_h2 = f'<h2>{t["ba_h2_emp"]}</h2>' if analise else ""
+        rodape = "" if analise else f'<p class="nota" style="margin-top:20px">{t["at_outras"]} {outras}</p>'
         n_fmt = _n(total, lang)
         cod_fmt = f"{cod[:4]}-{cod[4:5]}/{cod[5:]}"
         corpo = f"""<h1>{escape(t["at_h1"].format(a=desc, c=nome))}</h1>
 <p class="sub">{escape(t["at_sub"].format(t=n_fmt, cod=cod_fmt, emp=t["emp"][total != 1], ativa=t["ativa"][total != 1]))}</p>
-{_tabela_empresas(linhas, mostrar_atividade=False, lang=lang)}
+{analise}{lista_h2}{_tabela_empresas(linhas, mostrar_atividade=False, lang=lang)}
 {_paginacao(base, pagina, total, lang)}
-<p class="nota" style="margin-top:20px">{t["at_outras"]} {outras}</p>"""
+{rodape}"""
         titulo_pag = t["at_title"].format(a=desc, c=nome, t=n_fmt, emp=t["emp"][total != 1]) + (t["pagina_n"].format(p=pagina) if pagina > 1 else "")
         meta = t["at_meta"].format(t=n_fmt, a_min=desc[:1].lower() + desc[1:], c=nome)
         alt = {l: p_atividade(l, cidade, cod) + _qs(pagina) for l in IDIOMAS}
@@ -796,7 +804,7 @@ def _n_sitemaps_empresas() -> int:
     def gerar():
         with dataset_queries._conn() as c:
             n = c.execute(f"SELECT COUNT(*) FROM empresas WHERE {_FILTRO_SITEMAP}").fetchone()[0]
-        return max(1, -(-n // URLS_POR_SITEMAP))
+        return max(1, -(-min(n, MAX_EMPRESAS_SITEMAP) // URLS_POR_SITEMAP))
     return _em_cache(("n_sitemaps",), gerar)
 
 

@@ -253,6 +253,15 @@ ar (linkadas pelas listas), só não vão no sitemap. "Página alternativa com
 tag canônica adequada" no Search Console = URLs `/?empresa=` do dashboard
 (canônica `/`), esperado.
 
+Desde 31/12/2026 (recusa do AdSense por "conteúdo de baixo valor"): só as 20
+mil maiores vão no sitemap (`MAX_EMPRESAS_SITEMAP`; aumentar conforme o Google
+indexar); atividade com menos de 20 empresas na cidade é `noindex`
+(`MIN_EMPRESAS_ATIVIDADE`; `MIN_EMPRESAS_LINK` = 3 decide só o que a página da
+cidade lista); as demais têm a análise de `src/seo_analise.py`, só com
+agregados. `data_situacao` NÃO é a data de abertura (há milhares em
+03/11/2005): não usar para "aberturas por ano" nem como `foundingDate`.
+Testes: `python -m unittest tests/test_seo_analise.py`.
+
 Cabeçalho das páginas de SEO (26/11/2026) = o do dashboard: mesmas classes
 (`brand`, `hbtn`, `apoiar`, `cta`), cores e comportamento no celular, copiados
 em `seo_paginas._CSS` (a página não carrega o CSS do dashboard). "Entrar" leva

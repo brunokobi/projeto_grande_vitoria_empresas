@@ -255,7 +255,7 @@ Desde 20/11/2026 há **páginas públicas geradas no servidor** (`src/seo_pagina
 |---|---|
 | Empresa | `/empresa/{cnpj}-{nome}` (endereço sem o nome certo redireciona 301) |
 | Cidade | `/cidade/vila-velha` — totais, todas as atividades e bairros |
-| Cidade + atividade (CNAE) | `/cidade/serra/atividade/5611201-restaurantes-e-similares` |
+| Cidade + atividade (CNAE) | `/cidade/serra/atividade/5611201-restaurantes-e-similares` — com análise do setor (bairros, MEI, capital mediano, filiais, comparação entre as cidades) |
 | Cidade + bairro | `/cidade/vitoria/bairro/jardim-da-penha` (junta grafias diferentes do mesmo bairro) |
 | Inglês | `/en/city/serra`, `/en/city/serra/activity/5611201-restaurants-and-similar-establishments`, `/en/city/vitoria/neighborhood/...` |
 | Espanhol | `/es/ciudad/serra`, `/es/ciudad/serra/actividad/5611201-restaurantes-y-similares`, `/es/ciudad/vitoria/barrio/...` |
@@ -266,8 +266,9 @@ As páginas de cidade, atividade e bairro existem em **português, inglês e esp
 - **MEI:** só bairro e cidade (sem logradouro, número, CEP, mapa ou coordenadas). Telefone e e-mail não aparecem em nenhuma página.
 - **Anúncios (opcional):** com `ADSENSE_CLIENT=ca-pub-...` no ambiente, as páginas públicas exibem anúncios automáticos do Google AdSense e `/ads.txt` declara o vendedor; o dashboard e o relatório nunca têm anúncio. Sem a variável, nada muda.
 - **Remoção a pedido:** CNPJs em `data/seo_remocoes.txt` (um por linha, fora do git) respondem 410 e saem do sitemap. Para tirar a empresa do banco inteiro (busca, mapa, relatório, API, MCP e o Release para download), use `data/remocoes.txt` (ver `src/remocoes.py`).
-- Atividade com menos de 3 empresas ou bairro com menos de 5 ficam `noindex` e fora do sitemap.
-- `GET /sitemap.xml` é um índice: `/sitemaps/paginas.xml` (cidades, atividades e bairros) e `/sitemaps/empresas-N.xml` (10 mil empresas cada, só as que não são MEI, das maiores para as menores; as páginas de MEI continuam no ar, linkadas pelas listas, mas ficam fora do sitemap para o Google não gastar o rastreamento em ~200 mil páginas quase iguais). `robots.txt` bloqueia as rotas de API, login e conta.
+- **Análise do setor** (`src/seo_analise.py`, desde 31/12/2026): na primeira página de cada atividade com 20 ou mais empresas na cidade. São só agregados do cadastro. Não há aberturas por ano: o banco não guarda a data de início de atividade.
+- Atividade com menos de 20 empresas ou bairro com menos de 5 ficam `noindex` e fora do sitemap (continuam no ar e listados na página da cidade; atividade, a partir de 3 empresas).
+- `GET /sitemap.xml` é um índice: `/sitemaps/paginas.xml` (cidades, atividades e bairros) e `/sitemaps/empresas-N.xml` (10 mil empresas cada; desde 31/12/2026 só as 20 mil maiores que não são MEI, limite em `MAX_EMPRESAS_SITEMAP`; as demais e as páginas de MEI continuam no ar, linkadas pelas listas, para o Google não gastar o rastreamento em páginas quase iguais). `robots.txt` bloqueia as rotas de API, login e conta.
 - Páginas com cache em memória, renovado quando o banco é trocado; `refresh_dataset.py` cria os índices `empresas(municipio, cnae_principal)` e `empresas(municipio, bairro)`.
 
 ### Servidor MCP
