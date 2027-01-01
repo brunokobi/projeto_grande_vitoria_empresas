@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/%E2%9D%A4%EF%B8%8F%20Apoiar%20este%20projeto-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Apoiar no GitHub Sponsors" height="42">
 </a>
 
-<sub>Projeto aberto e sem fins lucrativos — seu apoio custeia o pipeline rodando 24/7 e o dataset atualizando sozinho a cada 2h.</sub>
+<sub>Projeto aberto e sem fins lucrativos — seu apoio custeia o pipeline rodando 24/7 e o dataset atualizando sozinho todo dia.</sub>
 
 <br><br>
 
@@ -226,7 +226,7 @@ Lógica de consulta compartilhada (`src/dataset_queries.py`) entre dashboard, AP
 
 > **Contato:** os checkboxes "Com site confirmado", "Com rede social" e "Com WhatsApp publicado no site" (`com_site`/`com_rede_social`/`com_whatsapp`) leem a tabela `redes_sociais` (dado provável; a coleta começa pelas maiores empresas e ainda não cobre a base toda). O WhatsApp é só o que a própria empresa divulga no site (link wa.me / api.whatsapp.com do botão "fale conosco"): não há forma oficial de checar se um número tem WhatsApp, e o antigo palpite pelo formato do telefone foi abandonado em 15/11/2026.
 
-> **Deploy em produção**: o site roda na VPS `vpsrafa` como serviço systemd `gv-dashboard` (sem Coolify e sem git no servidor) — deploy = copiar os arquivos e `sudo systemctl restart gv-dashboard`. Quem mantém o dataset em dia é o **cron do usuário `ubuntu`** (`30 */2 * * *`, meia hora depois da publicação do pipeline de extração) rodando `refresh_dataset.py`: só baixa se o asset do Release mudou, garante os índices, pré-calcula a nota de integridade e troca o arquivo atomicamente via `os.replace`, sem restart. Para forçar antes do próximo ciclo: `python3 refresh_dataset.py --force` na pasta do app.
+> **Deploy em produção**: o site roda na VPS `vpsrafa` como serviço systemd `gv-dashboard` (sem Coolify e sem git no servidor) — deploy = copiar os arquivos e `sudo systemctl restart gv-dashboard`. Quem mantém o dataset em dia é o **cron do usuário `ubuntu`** (`0 3 * * *`, uma vez por dia, à 0h de Brasília) rodando `refresh_dataset.py`: só baixa se o asset do Release mudou, garante os índices, pré-calcula a nota de integridade e troca o arquivo atomicamente via `os.replace`, sem restart. Para forçar antes do próximo ciclo: `python3 refresh_dataset.py --force` na pasta do app.
 
 ### API REST (FastAPI) — docs em `/docs`
 - `GET /estatisticas` · `GET /segmentos`

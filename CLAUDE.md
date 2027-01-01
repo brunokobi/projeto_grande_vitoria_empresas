@@ -80,7 +80,7 @@ correspondência até agora).
   com redirecionamento"). O `start.sh` lê `FORWARDED_ALLOW_IPS`. Nos registros o
   IP passa a ser o do Cloudflare; o código continua usando o `X-Forwarded-For`
   para o IP do visitante.
-- **Atualização do banco:** cron `30 */2 * * *` do usuário `ubuntu` roda
+- **Atualização do banco:** cron `0 3 * * *` (diário, 0h de Brasília) do usuário `ubuntu` roda
   `refresh_dataset.py`. Ele só baixa se o asset do Release mudou, garante os
   índices de `grupo_economico`/`risco_pais_socios`, pré-calcula a nota de
   integridade (`src/integridade_lote.py`, ~10 min), confere o banco e troca
