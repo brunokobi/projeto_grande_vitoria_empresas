@@ -125,11 +125,36 @@ def _distancia_km(lat1, lon1, lat2, lon2):
     return 2 * R * math.asin(math.sqrt(a))
 
 
+# CPF no nome do MEI/empresário individual (01/01/2027). A Receita põe o CPF do
+# titular no fim da razão social ("FULANO DE TAL 12345678909"). O banco fica
+# como veio; tudo o que lê por aqui (dashboard, API, MCP, páginas de SEO,
+# export) recebe o CPF mascarado no padrão da Receita para sócios
+# (***.456.789-**). Vale para qualquer nome que termine em 11 dígitos.
+_CPF_NO_NOME = re.compile(r"^(.*\S)\s+\d{3}(\d{3})(\d{3})\d{2}$")
+_COLUNAS_NOME = frozenset({"razao_social", "nome"})
+
+
+def mascarar_cpf_nome(nome):
+    if not isinstance(nome, str) or not nome[-1:].isdigit():
+        return nome
+    m = _CPF_NO_NOME.match(nome)
+    return f"{m.group(1)} ***.{m.group(2)}.{m.group(3)}-**" if m else nome
+
+
+def _linha(cursor, row):
+    for i, col in enumerate(cursor.description):
+        if col[0] in _COLUNAS_NOME and isinstance(row[i], str) and row[i][-1:].isdigit():
+            novo = mascarar_cpf_nome(row[i])
+            if novo is not row[i]:
+                row = row[:i] + (novo,) + row[i + 1:]
+    return sqlite3.Row(cursor, row)
+
+
 @contextmanager
 def _conn():
     uri = f"file:{config.DB_PATH}?mode=ro"
     conn = sqlite3.connect(uri, uri=True)
-    conn.row_factory = sqlite3.Row
+    conn.row_factory = _linha
     # mmap deixa o SO cachear o arquivo direto (evita cópia pra buffer do
     # SQLite a cada leitura); cache_size maior reduz I/O em consultas
     # repetidas — o banco só cresce (hoje ~65MB+) e é só leitura aqui.

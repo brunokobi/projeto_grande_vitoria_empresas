@@ -264,6 +264,7 @@ As páginas de cidade, atividade e bairro existem em **português, inglês e esp
 
 - **Só dado cadastral neutro** da Receita: nome, CNPJ, situação, porte, regime, atividades, endereço e mapa. Processos, dívidas, sanções, sócios, contratos e nota de integridade ficam no relatório completo, com login (botão "Ver relatório completo" em cada página).
 - **MEI:** só bairro e cidade (sem logradouro, número, CEP, mapa ou coordenadas). Telefone e e-mail não aparecem em nenhuma página.
+- **CPF no nome do MEI:** a Receita põe o CPF do titular no fim da razão social; o site inteiro (páginas, dashboard, API, MCP, exportações) mostra mascarado (`***.456.789-**`). O banco guarda como veio da Receita.
 - **Anúncios (opcional):** com `ADSENSE_CLIENT=ca-pub-...` no ambiente, as páginas públicas exibem anúncios automáticos do Google AdSense e `/ads.txt` declara o vendedor; o dashboard e o relatório nunca têm anúncio. Sem a variável, nada muda.
 - **Remoção a pedido:** CNPJs em `data/seo_remocoes.txt` (um por linha, fora do git) respondem 410 e saem do sitemap. Para tirar a empresa do banco inteiro (busca, mapa, relatório, API, MCP e o Release para download), use `data/remocoes.txt` (ver `src/remocoes.py`).
 - **Análise do setor** (`src/seo_analise.py`, desde 31/12/2026): na primeira página de cada atividade com 20 ou mais empresas na cidade. São só agregados do cadastro. Não há aberturas por ano: o banco não guarda a data de início de atividade.

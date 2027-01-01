@@ -11,7 +11,7 @@ correspondente; na página pública seguem o `href` (`/#conta`, `/#sobre`).
 from html import escape
 from urllib.parse import quote
 
-ATUALIZADA = "2026-12-03"
+ATUALIZADA = "2027-01-01"
 EMAIL_TITULAR = "brunokobi2@hotmail.com"
 
 
@@ -64,7 +64,7 @@ def html_politica(anuncios: bool) -> str:
 
 <div class="sec">Com quem os dados são compartilhados</div>
 <div class="lista">
-<div class="item"><b>Páginas públicas para buscadores</b> (Google e outros): cada empresa tem uma página só com dados cadastrais da Receita (nome, CNPJ, situação, porte, atividades e endereço). Telefone, e-mail, sócios, processos, dívidas e sanções não aparecem nelas. Em <b>MEI</b>, cujo endereço costuma ser a residência do titular, a página mostra só bairro e cidade, sem mapa. A página pode ser retirada a pedido, pelo e-mail abaixo.</div>
+<div class="item"><b>Páginas públicas para buscadores</b> (Google e outros): cada empresa tem uma página só com dados cadastrais da Receita (nome, CNPJ, situação, porte, atividades e endereço). Telefone, e-mail, sócios, processos, dívidas e sanções não aparecem nelas. Em <b>MEI</b>, cujo endereço costuma ser a residência do titular, a página mostra só bairro e cidade, sem mapa. O CPF que a Receita coloca no fim do nome do MEI aparece mascarado em todo o site (***.123.456-**). A página pode ser retirada a pedido, pelo e-mail abaixo.</div>
 <div class="item">O conteúdo do site é público, e também fica disponível pela <b>API</b>, pelo <b>servidor MCP</b> e como <b>banco de dados para download</b> no GitHub do projeto.</div>
 <div class="item">Ao gerar o <b>Dossiê com IA</b> (só quando alguém clica no botão), dados da empresa e dos sócios são enviados ao serviço externo <b>OpenRouter</b> para redigir o parecer.</div>
 <div class="item">A busca de <b>notícias</b> (sob demanda) consulta o Google Notícias e o GDELT com o nome da empresa.</div>

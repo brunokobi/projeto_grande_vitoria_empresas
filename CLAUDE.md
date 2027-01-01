@@ -242,7 +242,11 @@ Pago), basta o webhook chamar a mesma ativação.
 sitemaps (`/sitemap.xml` é índice). Regras que NÃO devem regredir: só dado
 cadastral neutro (nada de processos/dívidas/sanções/sócios/nota no HTML
 indexável); MEI sem logradouro/número/CEP/mapa/coordenadas; telefone e e-mail
-nunca; `data/seo_remocoes.txt` (e `data/remocoes.txt`) → 410. Cache em memória chaveado pelo mtime do
+nunca; `data/seo_remocoes.txt` (e `data/remocoes.txt`) → 410.
+CPF no nome do MEI (01/01/2027): `dataset_queries._linha` (row factory de
+`_conn`) mascara `razao_social`/`nome` terminados em 11 dígitos para
+`***.456.789-**` em tudo o que lê por ali (dashboard, API, MCP, SEO, export); o
+banco fica como veio. O slug da página tira o CPF (URL antiga redireciona). Cache em memória chaveado pelo mtime do
 banco. A tela de privacidade descreve essas páginas.
 
 Sitemap de empresas (26/11/2026): só não-MEI (~164 mil), das maiores para

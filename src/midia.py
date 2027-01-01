@@ -85,6 +85,7 @@ def termos_busca(razao_social: str | None, nome_fantasia: str | None) -> list[st
     for nome in (razao_social, nome_fantasia):
         if not nome:
             continue
+        nome = re.sub(r"\s*(\*{3}\.\d{3}\.\d{3}-\*{2}|\d{11})$", "", nome.strip())  # CPF do MEI
         nome = re.sub(r"[\s.,-]+S\s*[./]?\s*A\.?\s*$", "", nome.strip().upper())  # "S A", "S/A", "S.A."
         toks = [t for t in re.split(r"\s+", nome.strip().upper()) if t]
         while toks and (toks[-1] in _SUFIXOS or toks[-1] in _PALAVRAS_GENERICAS):

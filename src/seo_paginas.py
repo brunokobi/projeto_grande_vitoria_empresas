@@ -79,7 +79,9 @@ def slugify(texto: str, limite: int = 80) -> str:
 
 def _nome_slug(razao: str, fantasia: str) -> str:
     # Razão social de MEI começa com a raiz do CNPJ ("61.688.357 FULANO"): fora do slug.
-    base = re.sub(r"^[\d.\s]+", "", razao or "") or (fantasia or "")
+    base = re.sub(r"^[\d.\s]+", "", razao or "")
+    # ...e termina com o CPF do titular (mascarado por dataset_queries): fora também.
+    base = re.sub(r"\s*(\*{3}\.\d{3}\.\d{3}-\*{2}|\d{11})$", "", base) or (fantasia or "")
     return slugify(base)
 
 
